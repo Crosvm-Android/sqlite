@@ -162,13 +162,11 @@ cc_library {
             whole_static_libs: ["libsqlite3_android"],
         },
         host: {
-            shared_libs: [
-                "libicui18n",
-                "libicuuc",
-            ],
-            cflags: ["-DSQLITE_ENABLE_ICU"],
-            // include android specific methods
-            whole_static_libs: ["libsqlite3_android"],
+            cflags: ["-USQLITE_ENABLE_ICU"],
+            // Minimal module builds do not need the ICU-enabled host sqlite
+            // variant; reuse the existing no-ICU helper to avoid pulling the
+            // large ICU host dependency chain.
+            whole_static_libs: ["libsqlite3_android_noicu"],
         },
         windows: {
             enabled: true,

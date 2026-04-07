@@ -18,11 +18,16 @@
 // Old implementation for phone_number_compare(), which has used in cupcake, but once replaced with
 // the new, more strict version, and reverted again.
 
+#include <stddef.h>
 #include <string.h>
 
 namespace android {
 
 static int MIN_MATCH = 7;
+
+static size_t stringLength(const char* str) {
+    return __builtin_strlen(str);
+}
 
 /** True if c is ISO-LATIN characters 0-9 */
 static bool isISODigit (char c)
@@ -176,8 +181,8 @@ bool phone_number_compare_loose_with_minmatch(const char* a, const char* b, int 
         return false;
     }
 
-    ia = strlen(a);
-    ib = strlen(b);
+    ia = stringLength(a);
+    ib = stringLength(b);
     if (ia == 0 || ib == 0) {
         return false;
     }
@@ -217,8 +222,8 @@ bool phone_number_compare_loose_with_minmatch(const char* a, const char* b, int 
     }
 
     if (matched < min_match) {
-        const int effectiveALen = strlen(a) - numSeparatorCharsInA;
-        const int effectiveBLen = strlen(b) - numSeparatorCharsInB;
+        const int effectiveALen = stringLength(a) - numSeparatorCharsInA;
+        const int effectiveBLen = stringLength(b) - numSeparatorCharsInB;
 
         // if the number of dialable chars in a and b match, but the matched chars < min_match,
         // treat them as equal (i.e. 404-04 and 40404)

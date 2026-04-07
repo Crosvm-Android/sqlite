@@ -77,11 +77,7 @@ cc_library_static {
             ],
         },
         host: {
-            cflags: ["-DSQLITE_ENABLE_ICU"],
-            shared_libs: [
-                "libicui18n",
-                "libicuuc",
-            ],
+            cflags: ["-USQLITE_ENABLE_ICU"],
         },
         windows: {
             enabled: true,

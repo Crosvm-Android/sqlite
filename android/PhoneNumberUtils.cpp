@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include <ctype.h>
+#include <stddef.h>
 #include <string.h>
 
 namespace android {
@@ -60,6 +60,10 @@ static bool two_length_country_code_map[100] = {
 
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof((a)[0]))
 
+static size_t stringLength(const char* str) {
+    return __builtin_strlen(str);
+}
+
 /**
  * Returns true if "ccc_candidate" expresses (part of ) some country calling
  * code.
@@ -97,7 +101,8 @@ static bool isDialable(char ch)
 /** Returns true if ch is not dialable or alpha char */
 static bool isSeparator(char ch)
 {
-    return !isDialable(ch) && (isalpha(ch) == 0);
+    const bool is_ascii_alpha = ('A' <= ch && ch <= 'Z') || ('a' <= ch && ch <= 'z');
+    return !isDialable(ch) && !is_ascii_alpha;
 }
 
 /**
@@ -117,10 +122,10 @@ static bool tryGetTrunkPrefixOmittedStr(const char *str, size_t len,
     for (size_t i = 0 ; i < len ; i++) {
         char ch = str[i];
         if (tryGetISODigit(ch) >= 0) {
-            if (new_ptr != NULL) {
+            if (new_ptr != nullptr) {
                 *new_ptr = str + i + 1;
             }
-            if (new_len != NULL) {
+            if (new_len != nullptr) {
                 *new_len = len - (i + 1);
             }
             return true;
@@ -186,10 +191,10 @@ static int tryGetCountryCallingCode(const char *str, size_t len,
                     if (ret > 0) {
                         ccc = ccc * 10 + ret;
                         if (ccc >= 100 || isCountryCallingCode(ccc)) {
-                            if (new_ptr != NULL) {
+                            if (new_ptr != nullptr) {
                                 *new_ptr = str + i + 1;
                             }
-                            if (new_len != NULL) {
+                            if (new_len != nullptr) {
                                 *new_len = len - (i + 1);
                             }
                             return ccc;
@@ -210,10 +215,10 @@ static int tryGetCountryCallingCode(const char *str, size_t len,
                 break;
             case 9:
                 if (ch == '6') {
-                    if (new_ptr != NULL) {
+                    if (new_ptr != nullptr) {
                         *new_ptr = str + i + 1;
                     }
-                    if (new_len != NULL) {
+                    if (new_len != nullptr) {
                         *new_len = len - (i + 1);
                     }
                     return 66;
@@ -285,19 +290,19 @@ static bool phone_number_compare_inter(const char* const org_a, const char* cons
     const char* b = org_b;
     size_t len_a = 0;
     size_t len_b = 0;
-    if (a == NULL) {
+    if (a == nullptr) {
         a = "";
     } else {
-        len_a = strlen(a);
+        len_a = stringLength(a);
     }
-    if (b == NULL) {
+    if (b == nullptr) {
         b = "";
     } else {
-        len_b = strlen(b);
+        len_b = stringLength(b);
     }
 
-    const char* tmp_a = NULL;
-    const char* tmp_b = NULL;
+    const char* tmp_a = nullptr;
+    const char* tmp_b = nullptr;
     size_t tmp_len_a = len_a;
     size_t tmp_len_b = len_b;
 
@@ -331,11 +336,11 @@ static bool phone_number_compare_inter(const char* const org_a, const char* cons
         }
     }
 
-    if (tmp_a != NULL) {
+    if (tmp_a != nullptr) {
         a = tmp_a;
         len_a = tmp_len_a;
     }
-    if (tmp_b != NULL) {
+    if (tmp_b != nullptr) {
         b = tmp_b;
         len_b = tmp_len_b;
     }
@@ -451,7 +456,7 @@ bool phone_number_compare_strict(const char* a, const char* b)
  * Used for API compatibility with Android 1.6 and earlier.
  */
 bool phone_number_stripped_reversed_inter(const char* in, char* out, const int len, int *outlen) {
-    int in_len = strlen(in);
+    int in_len = stringLength(in);
     int out_len = 0;
     bool have_seen_plus = false;
     for (int i = in_len; --i >= 0;) {
